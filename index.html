@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Choir">
+<meta name="theme-color" content="#14203a">
+<title>Choir Companion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><button id="backBtn" class="iconbtn" aria-label="Back" hidden>‹</button><h1 id="title">Choir Companion</h1><button id="menuBtn" class="iconbtn" aria-label="Menu">☰</button></header>
+<button id="audioBanner" hidden>Sound was paused by the system — tap here to resume</button>
+<main id="view"><p>Loading… If this message stays, a file is missing or JavaScript failed. See README “Troubleshooting”.</p></main>
+<nav class="tabs" aria-label="Main">
+ <button data-tab="library">♫<span>Songs</span></button>
+ <button data-tab="piano">🎹<span>Piano</span></button>
+ <button data-tab="count">♩<span>Count-In</span></button>
+ <button data-tab="warmups">〰<span>Warm-Ups</span></button>
+</nav>
+<div id="menu" class="sheet" hidden><div class="sheet-in" role="menu">
+ <button data-go="settings">⚙︎ Settings</button>
+ <button data-go="import">⇩ Import / paste songs</button>
+ <button data-go="shareall">⇪ Share entire library</button>
+ <button data-go="backup">💾 Backup &amp; restore</button>
+ <button data-go="help">? Help &amp; iPhone install</button>
+ <button data-go="about">ⓘ About &amp; project status</button>
+ <button data-go="tests">✓ Self-tests</button>
+ <button data-close>Close</button>
+</div></div>
+<div id="ciOv" class="overlay" hidden aria-live="assertive">
+ <div id="ciBig">…</div><div id="ciRole"></div><div id="ciPos"></div>
+ <div class="actions"><button class="btn big" id="ciRestart">↻ Restart</button><button class="btn big primary" id="ciStop">■ Stop</button></div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<!-- =====================================================================
+ PROJECT MEMORY — canonical record for future developers / AI assistants.
+ Update with EVERY change. Shown in-app under ☰ → About.
+====================================================================== -->
+<script type="text/markdown" id="project-memory">
+# CHOIR COMPANION — PROJECT MEMORY (v0.3.2, code review corrections)
+
+## RESUME POINT (read first)
+All 19 application files are present in the project and are listed below in their correct paths. The supplied archive had text-export filenames; restore the paths/extensions shown in the ZIP.
+DELIVERED: all app files, including all 8 UI modules, tests.js and main.js. The app has NOT been executed in a browser or on a device. Syntax was checked with Node.js, including the concatenated classic-script load order; this does not establish browser/runtime correctness.
+CURRENT RELEASE: 0.3.2. APP_VERSION in js/core.js and CACHE in sw.js match.
+Load order = script tags at the end of index.html. Classic scripts share one global lexical scope. Avoid template literals/backticks as a project convention, not because JavaScript requires their absence.
+
+### Module contracts (globals)
+- core.js: APP_VERSION, $, $$, esc, uid, clamp, clone; Pitch{name(m,spelling,key),pretty,freq(m,a4),parse('F#4')→midi,isBlack,inRange,transposeKey,KEYS,MIN=21,MAX=108}; CountIn{SOUNDS,defaults(),build(ts,bpm,cfg)→{events[{t,role:'beat'|'downbeat'|'cue'|'pickup'|'sub'|'entry',bar,beat,label}],entryT,beatSec,beatsPerBar,compound},describe(plan)→html}; Song{create,normalize(throws),enabledParts,transposeRange,transposed(s,st),duplicate,meter,signature}
+- share.js: Share{encode(songs)→text, decode(text)→{songs,errors,format,settings}, backup(songs,settings)→json, plan(incoming,library)→items, resolve(items,library)→{songs,added,replaced,skipped}}
+- store.js: Settings.defaults(); starterSongs(); Store{init()→{mode,persisted}, allSongs, putSong, putSongs, deleteSong, replaceAll, kvGet, kvSet, loadSettings, saveSettings}
+- audio.js: AudioEngine{configure,ensure,play(midi,{when,dur,vel,key}),chord(midis,dur),sequence(midis,gap,dur,sustain),noteOn(midi,id),noteOff(id),stopAll,click,state,onState,resume}; CountRunner{start(plan,cfg,onTick,onEnd),stop,running}
+- PLANNED ui-core.js: App{state,songs,settings,go(route,param),toast(msg,undoFn),render()}, tabs/menu/back/audio banner. ui-library.js: list/search/multi-select/share-selected/song screen (part buttons, select-to-chord, Play All, arpeggio, transpose audition/overwrite/save-as-new, Count-In button). ui-editor.js: song form + part editor (add/remove/reorder/enable, pitch picker), unsaved-change warning. ui-countin.js: standalone count-in page + overlay + tap tempo. ui-piano.js: 88-key overview canvas + main keyboard (pointer events, polyphony). ui-data.js: share text/copy, import paste+preview+actions, backup download/restore merge|replace+undo. ui-pages.js: settings, help, about (renders this memory), warm-ups preview, self-test page. tests.js: Tests.run()→results. main.js: App.boot(), SW registration, ?test.
+
+## STATUS
+Nothing executed or device-tested. Domain + data + audio code written; UI pending.
+| Milestone | State |
+|---|---|
+| M0 Review & plan | Code review corrections prepared — runtime validation pending |
+| M1 Technical proof | All files present; runtime validation pending |
+| M2 Pitch & audio engine | Code delivered; runtime validation pending |
+| M3 Song library | Code delivered; runtime validation pending |
+| M4 Count-in engine | Code delivered; runtime validation pending |
+| M5 Piano navigator | Code delivered; runtime validation pending |
+| M6 Sharing + backup | Code delivered; runtime validation pending |
+| M7 Hardening | Not started |
+| M8 Warm-ups | Not started (preview planned) |
+| M9 Expansion | Not started |
+
+Known limitations: no PNG icons or apple-touch-icon link yet (add a 180×180 PNG and manifest PNG sizes before claiming polished iOS/Android icon support); iOS stops audio in background; silent switch respected unless navigator.audioSession exists; iOS may evict storage for non-installed sites (install + export backups); SW install fails until every ASSETS file exists.
+Open questions (defaults chosen): Q1 pickup convention (D-002); Q2 starter pitches are illustrative; Q3 GitHub Pages hosting.
+
+NEXT ACTIONS: 1) Deliver pending UI files in order listed. 2) Serve locally, open ?test, fix. 3) GitHub Pages + real iPhone tests. 4) PNG icons. 5) Two-phone copy/paste test.
+
+## DECISIONS
+D-001 No build step (plain JS), modules map to future TS. Revisit at ~2500 lines.
+D-002 Pickup = last n counted beats of final bar; CUE on beat before; pickup sound normal/soft/silent; SING = next downbeat.
+D-003 Compound meters count dotted quarters; BPM = counted beat; subdivision = 3 eighths; optional eighths feel.
+D-004 Count-in scheduled up-front on AudioContext clock; UI follows clock via rAF; new start cancels old.
+D-005 Share text: header + human summary + JSON between BEGIN/END CHOIR DATA; tolerant parser; version check; per-song validation; add/copy/replace/skip; no silent overwrite.
+D-006 Pitch canonical MIDI 21–108; spelling auto/sharps/flats; A4 adjustable; audioSession 'playback'.
+D-007 IndexedDB (songs, kv) with localStorage fallback; Song.normalize on every load = migration hook.
+D-008 Field names per blueprint v0.2.
+D-009 Click-to-play; retrigger cuts same pitch; held notes auto-release 12 s; stop all on hide.
+D-010 Transpose = audition until Overwrite (confirm) or Save as new.
+D-011 Delete = confirm + Undo; restore-replace keeps snapshot.
+D-012 Bump CACHE in sw.js every release.
+D-013 Split into multiple files, no build step.
+D-014 Arpeggio notes sustain to end (builds chord); order configurable.
+D-015 Share code moved from core.js to share.js; UI split into 7 small files + main.js so truncated replies only affect one file. Chunked delivery was a workflow choice, not a JavaScript requirement.
+D-024 IndexedDB open must not time out into localStorage while the database may later succeed; avoid splitting persistence across two stores.
+D-025 Chord and arpeggio playback use unique voice keys per note instance so unison parts do not cut one another off; ordinary same-key play retrigger remains intentional.
+
+## CHANGELOG
+0.3.2 — Corrected archive paths/extensions; removed unsafe IndexedDB timeout fallback; isolated unison voices in chords/arpeggios; changed voice-stop envelope handling; corrected project status and test inventory. Syntax checked with Node.js only; browser/device tests not run.
+0.3.1 — Multi-file structure; all app modules delivered.
+0.3.0 — Single-file attempt (truncated). 0.2 — Blueprint (Dec 15, 2026).
+
+## TEST PLAN (date, device, OS, browser, result)
+Automated (?test, 54 test cases in tests.js; NOT RUN in a browser): pitch 88 keys, names, frequencies, spelling, transposition intervals, count-in 2/4 3/4 4/4 5/4 6/8, pickups, half bar, validation, share round-trip, smart quotes, em-dashes, truncation, future version, partial-bad. NOT RUN.
+Manual (NOT RUN): audio unlock/chords/retrigger/interruptions/Bluetooth/silent switch; count-in meters/tempos/pickups/sync/stop/restart; library CRUD/persist; sharing via Messages on 2 phones; backup merge/replace/undo; piano A0–C8, C4, drag, orientations; offline airplane-mode relaunch; Android Chrome.
+</script>
+<script src="js/core.js"></script>
+<script src="js/share.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui-core.js"></script>
+<script src="js/ui-library.js"></script>
+<script src="js/ui-editor.js"></script>
+<script src="js/ui-countin.js"></script>
+<script src="js/ui-piano.js"></script>
+<script src="js/ui-data.js"></script>
+<script src="js/ui-pages.js"></script>
+<script src="js/tests.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{"name":"Choir Companion","short_name":"Choir","description":"Starting pitches, count-ins and a reference piano for choir rehearsals.",
+ "start_url":"./","scope":"./","display":"standalone","orientation":"any",
+ "background_color":"#0f1626","theme_color":"#14203a",
+ "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
